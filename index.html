@@ -55,7 +55,7 @@ let itens=[],marcas={};
 const ler=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 const salvar=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){alert('Não foi possível salvar neste navegador.')}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const chave=i=>i.sku+'|'+i.plat, assin=i=>i.preco+'|'+i.url;
+const chave=i=>i.sku+'|'+i.plat, assin=i=>i.preco+'|'+i.url+(i.metro?'|'+i.metro:'');
 const brl=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 
 function converter(buf){
@@ -65,9 +65,10 @@ function converter(buf){
   if(h<0) throw Error('Não encontrei a linha de cabeçalho com "SKU".');
   const col=n=>{const i=L[h].findIndex(c=>String(c).startsWith(n));if(i<0)throw Error('Falta a coluna "'+n+'".');return i};
   const [s,d,g,p,v,u,t]=['SKU','Descrição','Grupo','Plataforma','Preço','URL','Data'].map(col);
+  const m=L[h].findIndex(c=>/por metro/i.test(c));
   const num=x=>typeof x=='number'?x:Number(String(x).includes(',')?String(x).replace(/[^\d,]/g,'').replace(',','.'):x);
   const data=x=>typeof x=='number'?new Date(Math.round((x-25569)*864e5)).toLocaleDateString('pt-BR',{timeZone:'UTC'}):x;
-  return {titulo:h>0?String(L[0][0]):'',itens:L.slice(h+1).filter(l=>l[s]!=='').map(l=>({sku:String(l[s]),desc:String(l[d]),grupo:String(l[g]),plat:String(l[p]),preco:num(l[v]),url:String(l[u]).trim(),data:data(l[t])}))};
+  return {titulo:h>0?String(L[0][0]):'',itens:L.slice(h+1).filter(l=>l[s]!=='').map(l=>({sku:String(l[s]),desc:String(l[d]),grupo:String(l[g]),plat:String(l[p]),preco:num(l[v]),metro:m<0||l[m]===''?0:num(l[m]),url:String(l[u]).trim(),data:data(l[t])}))};
 }
 function carregar(dados){
   itens=dados.itens;$('titulo').textContent=dados.titulo;
@@ -86,9 +87,10 @@ function desenhar(){
     return `<article class="${e}">
 <button class="foto" data-z="${n}" aria-label="Ampliar foto">${link?`<img loading="lazy" referrerpolicy="no-referrer" src="${esc(i.url)}" alt="${esc(i.desc)}" onerror="this.parentNode.textContent='Foto não carregou'">`:'Sem foto'}</button>
 <div class="info"><b>${esc(i.sku)}</b><div>${esc(i.desc)}</div><div class="preco">${isNaN(i.preco)?'Sem preço':brl(i.preco)}</div>
+${i.metro?`<div><b>Variação por metro: ${brl(i.metro)}</b></div>`:''}
 <div class="mut">${esc(i.grupo)}<br>${esc(i.plat)}, calculado em ${esc(i.data)}</div>
 ${link?`<a href="${esc(i.url)}" target="_blank" rel="noopener">Abrir link da foto</a>`:''}
-${e==='m'?'<div class="mudou">Preço ou foto mudou: confira de novo</div>':''}</div>
+${e==='m'?'<div class="mudou">Preço, valor por metro ou foto mudou: confira de novo</div>':''}</div>
 <div class="acoes" data-n="${n}"><button data-v="ok">Conferido</button><button data-v="no">Problema</button></div></article>`}).join('');
 }
 $('grid').onclick=ev=>{
@@ -110,7 +112,7 @@ $('exportar').onclick=()=>{
   if(!itens.length)return alert('Importe uma planilha primeiro.');
   const nomes={ok:'Conferido',no:'Problema',p:'Pendente',m:'Mudou, conferir'};
   const wb=XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(itens.map(i=>({SKU:i.sku,'Descrição':i.desc,Plataforma:i.plat,'Preço':i.preco,'URL da foto':i.url,Status:nomes[estado(i)]}))),'Conferência');
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(itens.map(i=>({SKU:i.sku,'Descrição':i.desc,Plataforma:i.plat,'Preço':i.preco,'Variação por metro':i.metro||'','URL da foto':i.url,Status:nomes[estado(i)]}))),'Conferência');
   XLSX.writeFile(wb,'conferencia.xlsx');
 };
 (async()=>{

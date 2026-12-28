@@ -4,60 +4,220 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Conferência da tabela comercial</title>
+<script>
+// Segue o tema claro ou escuro do aparelho.
+(()=>{const m=matchMedia('(prefers-color-scheme:dark)'),f=()=>document.documentElement.dataset.bsTheme=m.matches?'dark':'light';f();m.addEventListener('change',f)})();
+</script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/figtree@5.1.1/index.css">
 <style>
-:root{--bg:#eef2ef;--card:#fff;--tx:#15241d;--mut:#5b6b63;--line:#cfd9d3;--ac:#0b6b4f;--ok:#178a4c;--no:#c4361d;--warn:#8a5a00;color-scheme:light}
-@media(prefers-color-scheme:dark){:root{--bg:#101713;--card:#19231e;--tx:#e6eee9;--mut:#9aaca2;--line:#31423a;--ac:#4fc99f;--ok:#4ccb80;--no:#ff7a63;--warn:#f0b64c;color-scheme:dark}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,sans-serif}
-header,main{max-width:1200px;margin:auto;padding:16px}
-h1{margin:0;font-size:1.5rem}
-.mut{color:var(--mut)}
-.bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-input,select,button,.btn{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px 10px;cursor:pointer}
-input[type=search]{flex:1;min-width:200px;cursor:text}
-:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
-#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
-article{background:var(--card);border:2px solid var(--line);border-radius:8px;overflow:hidden;display:flex;flex-direction:column}
-article.ok{border-color:var(--ok)}article.no{border-color:var(--no)}
-.foto{aspect-ratio:1;background:#fff;display:grid;place-items:center;border:0;padding:0;border-radius:0;color:#333}
-.foto img{width:100%;height:100%;object-fit:contain}
-.info{padding:10px;flex:1;overflow-wrap:anywhere}
-.preco{font-size:1.4rem;font-weight:700}
-.acoes{display:flex;gap:6px;padding:0 10px 10px}.acoes button{flex:1}
-.ok [data-v=ok]{background:var(--ok);color:var(--bg)}.no [data-v=no]{background:var(--no);color:var(--bg)}
-.mudou{color:var(--warn);font-weight:600}
-a{color:var(--ac)}
-dialog{border:0;padding:0;background:#fff}dialog img{display:block;max-width:92vw;max-height:88vh}
+:root,[data-bs-theme=light]{
+  --fundo:#f2f5f6;--papel:#fff;--texto:#27333a;--suave:#5f6e76;--linha:#dde4e7;
+  --cor:#2f6b7c;--cor-forte:#255766;--cor-clara:#e3eef1;--sobre-cor:#fff;
+  --fila:#8a5a12;--fila-clara:#fbf0d9;--fila-linha:#e5c88d;
+  --feito:#2c7355;--feito-forte:#235d45;--sombra:0 1px 2px #27333a0d,0 6px 18px #27333a0f}
+[data-bs-theme=dark]{
+  --fundo:#1a2023;--papel:#232b2f;--texto:#dfe6e9;--suave:#9dabb2;--linha:#354046;
+  --cor:#8cc3d2;--cor-forte:#a8d4e0;--cor-clara:#2b3e45;--sobre-cor:#15262c;
+  --fila:#ecc885;--fila-clara:#3b3323;--fila-linha:#6f5c34;
+  --feito:#8fd0b2;--feito-forte:#a9dec5;--sombra:none}
+html:root{--bs-body-bg:var(--fundo);--bs-body-color:var(--texto);--bs-border-color:var(--linha);
+  --bs-body-font-family:'Figtree Variable',system-ui,sans-serif;--bs-focus-ring-color:color-mix(in srgb,var(--cor) 35%,transparent)}
+[v-cloak]{display:none}
+.suave{color:var(--suave)}
+.largura{max-width:1440px;margin:auto;padding-inline:clamp(14px,3vw,32px)}
+
+/* topo */
+.topo{position:sticky;top:0;z-index:20;background:var(--papel);border-bottom:1px solid var(--linha)}
+.linha1{display:flex;align-items:center;gap:12px;padding-block:12px}
+.linha1 h1{font-size:1.1rem;font-weight:650;margin:0;line-height:1.25}
+.linha1 .nome{flex:1;min-width:0}
+.nome small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.abas{display:flex;background:var(--fundo);border-radius:12px;padding:4px;gap:2px}
+.abas button{border:0;background:none;color:var(--suave);font-weight:600;border-radius:9px;padding:7px 16px;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.abas button[aria-pressed=true]{background:var(--papel);color:var(--texto);box-shadow:0 1px 3px #0002}
+.conta{background:var(--fila-clara);color:var(--fila);border-radius:99px;min-width:24px;padding:1px 7px;font-size:.82rem;text-align:center;font-variant-numeric:tabular-nums}
+.redondo{width:42px;height:42px;border-radius:12px;border:1px solid var(--linha);background:var(--papel);color:var(--texto);display:grid;place-items:center;flex:none}
+.redondo:hover{background:var(--cor-clara)}
+.linha2{display:flex;align-items:center;gap:10px;padding-bottom:12px;flex-wrap:wrap}
+.busca{position:relative;flex:1 1 240px}
+.busca i{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--suave);pointer-events:none}
+.busca input{padding-left:40px}
+.form-control,.form-select{border-radius:12px;min-height:42px;background-color:var(--fundo);border-color:transparent;color:var(--texto)}
+.form-control:focus,.form-select:focus{background-color:var(--papel);border-color:var(--cor);color:var(--texto);box-shadow:0 0 0 .2rem var(--bs-focus-ring-color)}
+.form-control::placeholder{color:var(--suave);opacity:1}
+.linha2 .form-select{flex:0 1 230px;width:auto}
+button:focus-visible{outline:2px solid var(--cor);outline-offset:2px}
+
+/* cartões */
+.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px}
+.item{background:var(--papel);border:1px solid var(--linha);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;box-shadow:var(--sombra)}
+.item.marcado{border-color:var(--fila-linha)}
+.foto{border:0;padding:12px;background:#fff;aspect-ratio:1;width:100%;display:grid;place-items:center;color:#6b777d;cursor:zoom-in;min-height:0}
+.foto img{width:100%;height:100%;object-fit:contain;min-height:0;transition:transform .25s}
+.foto:hover img{transform:scale(1.04)}
+.foto:focus-visible{outline-offset:-3px}
+.semfoto{text-align:center;font-size:.9rem}.semfoto i{display:block;font-size:2rem;line-height:1.3}
+.corpo{padding:14px 16px 0;flex:1;overflow-wrap:anywhere}
+.desc{line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.preco{font-size:1.35rem;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.3;margin-top:6px}
+.antes{font-size:.95rem;font-weight:500;color:var(--suave)}
+.meta{font-size:.85rem;color:var(--suave);margin-top:4px}
+.aviso{display:inline-flex;gap:6px;align-items:center;font-size:.82rem;font-weight:600;color:var(--feito);margin-top:8px}
+.pe{padding:12px 16px 16px}
+.acao{width:100%;min-height:42px;border-radius:11px;border:1px solid var(--linha);background:transparent;color:var(--texto);font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 16px}
+.acao:hover{background:var(--cor-clara);border-color:var(--cor)}
+.acao.nafila{background:var(--fila-clara);border-color:var(--fila-linha);color:var(--fila)}
+.acao.feito{background:var(--feito);border-color:var(--feito);color:var(--sobre-cor)}
+.acao.feito:hover{background:var(--feito-forte)}
+.vazio{text-align:center;padding:12vh 16px}
+.vazio>i{font-size:2.6rem;color:var(--cor)}
+.vazio h2{font-size:1.25rem;font-weight:650;margin:12px 0 4px}
+.principal{background:var(--cor);color:var(--sobre-cor);border:0;border-radius:11px;padding:10px 18px;font-weight:600}
+.principal:hover{background:var(--cor-forte)}
+
+/* foto ampliada */
+.modal-content{background:var(--papel);border:0;border-radius:20px;overflow:hidden}
+.ver{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(280px,1fr)}
+.grande{background:#fff;position:relative;height:min(78vh,720px);display:grid;place-items:center;padding:20px;color:#6b777d;min-width:0}
+.grande img{width:100%;height:100%;object-fit:contain;min-height:0}
+.seta{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:1px solid #dde4e7;background:#ffffffe6;color:#27333a;display:grid;place-items:center}
+.seta:hover{background:#e3eef1}.seta:disabled{opacity:.35}
+.ficha{padding:22px;display:flex;flex-direction:column;overflow-wrap:anywhere}
+.ficha h2{font-size:1.15rem;font-weight:600;line-height:1.4;margin:6px 0 4px}
+.ficha .preco{font-size:1.8rem}
+.ficha dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:18px 0;font-size:.93rem}
+.ficha dt{font-weight:400;color:var(--suave)}.ficha dd{margin:0}
+.dropdown-menu{--bs-dropdown-bg:var(--papel);--bs-dropdown-link-hover-bg:var(--cor-clara);--bs-dropdown-link-active-bg:var(--cor);border-radius:12px}
+.dropdown-item i{margin-right:10px}
+.toast{--bs-toast-bg:#27333a;--bs-toast-color:#fff;border:0;border-radius:12px}
+.toast button{background:none;border:0;color:#a8d4e0;font-weight:650;padding:4px 8px}
+
+@media(max-width:767px){
+  .linha1{flex-wrap:wrap;gap:10px}
+  .abas{order:3;flex:1 0 100%}.abas button{flex:1;justify-content:center}
+  .linha2{gap:8px}.busca{flex-basis:100%}.linha2 .form-select{flex:1 1 0;min-width:0}
+  .grade{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .foto{padding:8px}.corpo{padding:10px 12px 0}.pe{padding:10px 12px 12px}
+  .desc{font-size:.92rem}.preco{font-size:1.15rem}.acao{padding:0 8px}
+  .ver{grid-template-columns:1fr}.grande{height:50vh}
+  .toast-container{bottom:auto!important;top:0} /* não cobre o botão da foto ampliada */
+}
+@media(max-width:767px) and (max-height:560px){.topo{position:static}}
+@media(prefers-reduced-motion:reduce){.foto img{transition:none}}
 </style>
 </head>
 <body>
-<header>
-<h1>Conferência da tabela comercial</h1>
-<div id="titulo" class="mut">Importe a planilha .xlsx para começar.</div>
-<div class="bar">
-<label class="btn">Importar planilha <input id="arq" type="file" accept=".xlsx,.xls,.csv" hidden></label>
-<button id="exportar">Exportar conferência</button>
-</div>
-<div class="bar">
-<input id="busca" type="search" placeholder="Buscar SKU ou descrição" aria-label="Buscar">
-<select id="grupo" aria-label="Grupo"></select>
-<select id="plat" aria-label="Plataforma"></select>
-<select id="status" aria-label="Status"><option value="">Todos os status</option><option value="p">Pendentes</option><option value="ok">Conferidos</option><option value="no">Com problema</option><option value="m">Mudaram desde a conferência</option></select>
-</div>
-<p id="resumo" aria-live="polite"></p>
-</header>
-<main><div id="grid"></div></main>
-<dialog id="zoom"><img alt="Foto ampliada"></dialog>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<script>
-const $=id=>document.getElementById(id);
-let itens=[],marcas={};
-const ler=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
-const salvar=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){alert('Não foi possível salvar neste navegador.')}};
-const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const chave=i=>i.sku+'|'+i.plat, assin=i=>i.preco+'|'+i.url+(i.metro?'|'+i.metro:'');
-const brl=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+<noscript>Ative o JavaScript para usar esta página.</noscript>
+<div id="app" v-cloak>
 
+<header class="topo"><div class="largura">
+  <div class="linha1">
+    <div class="nome"><h1>Tabela comercial</h1><small class="suave" v-if="titulo" :title="titulo">{{titulo}}</small></div>
+    <div class="abas" v-if="itens.length">
+      <button :aria-pressed="aba==='tabela'" @click="irPara('tabela')"><i class="bi bi-grid"></i>Itens</button>
+      <button :aria-pressed="aba==='fila'" @click="irPara('fila')"><i class="bi bi-tools"></i>Corrigir <span class="conta">{{naFila.length}}</span></button>
+    </div>
+    <div class="dropdown">
+      <button class="redondo" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Planilha" title="Planilha"><i class="bi bi-three-dots-vertical"></i></button>
+      <ul class="dropdown-menu dropdown-menu-end">
+        <li><button class="dropdown-item" @click="$refs.arquivo.click()"><i class="bi bi-upload"></i>Importar planilha</button></li>
+        <li><button class="dropdown-item" :disabled="!naFila.length" @click="baixarFila"><i class="bi bi-download"></i>Baixar fila em Excel</button></li>
+      </ul>
+    </div>
+    <input ref="arquivo" type="file" accept=".xlsx,.xls,.csv" hidden @change="importar">
+  </div>
+  <div class="linha2" v-if="itens.length">
+    <div class="busca"><i class="bi bi-search"></i><input class="form-control" type="search" v-model="busca" placeholder="Buscar" aria-label="Buscar por SKU ou descrição"></div>
+    <select class="form-select" v-model="grupo" aria-label="Grupo"><option value="">Todos os grupos</option><option v-for="g in grupos" :key="g" :value="g">{{g}}</option></select>
+    <select class="form-select" v-model="plat" aria-label="Plataforma"><option value="">Todas as plataformas</option><option v-for="p in plats" :key="p" :value="p">{{p}}</option></select>
+  </div>
+</div></header>
+
+<main class="largura py-4">
+  <div class="alert alert-warning" role="alert" v-if="erro">{{erro}}</div>
+
+  <div class="vazio" v-if="carregando"><div class="spinner-border" role="status" style="color:var(--cor)"><span class="visually-hidden">Carregando</span></div></div>
+
+  <div class="vazio" v-else-if="!itens.length">
+    <i class="bi bi-file-earmark-spreadsheet"></i><h2>Nenhuma tabela carregada</h2>
+    <p class="suave">Coloque o arquivo tabela.xlsx ao lado desta página ou importe um.</p>
+    <button class="principal" @click="$refs.arquivo.click()">Importar planilha</button>
+  </div>
+
+  <div class="vazio" v-else-if="aba==='fila' && !naFila.length">
+    <i class="bi bi-check2-circle"></i><h2>Nada para corrigir</h2>
+    <p class="suave">Os itens que você marcar aparecem aqui.</p>
+    <button class="principal" @click="irPara('tabela')">Ver itens</button>
+  </div>
+
+  <div class="vazio" v-else-if="!visiveis.length">
+    <i class="bi bi-search"></i><h2>Nenhum item encontrado</h2>
+    <button class="principal mt-3" @click="limpar">Limpar filtros</button>
+  </div>
+
+  <template v-else>
+    <p class="suave small mb-3" aria-live="polite">{{visiveis.length}} {{visiveis.length===1?'item':'itens'}}</p>
+    <div class="grade">
+      <article v-for="i in visiveis.slice(0,limite)" :key="i.id" class="item" :class="{marcado:aba==='tabela'&&fila[i.id]}">
+        <button class="foto" @click="abrir(i)" :aria-label="'Ampliar '+i.desc">
+          <img v-if="temFoto(i)" :key="i.url" :src="i.url" alt="" loading="lazy" referrerpolicy="no-referrer" @error="quebradas[i.url]=true">
+          <span v-else class="semfoto"><i class="bi bi-image"></i>{{i.url?'Foto não abriu':'Sem foto'}}</span>
+        </button>
+        <div class="corpo">
+          <div class="desc" :title="i.desc">{{i.desc}}</div>
+          <div class="preco"><s class="antes" v-if="precoAntigo(i)">{{precoAntigo(i)}}</s> {{brl(i.preco)}}</div>
+          <div class="meta" v-if="i.metro">Variação de {{brl(i.metro)}} por metro</div>
+          <div class="meta">{{i.sku}} · {{i.plat}}</div>
+          <div class="aviso" v-if="mudou(i)"><i class="bi bi-arrow-repeat"></i>{{mudou(i)}}</div>
+        </div>
+        <div class="pe">
+          <button v-if="aba==='fila'" class="acao feito" @click="corrigido(i)"><i class="bi bi-check-lg"></i>Corrigido</button>
+          <button v-else class="acao" :class="{nafila:fila[i.id]}" :aria-pressed="!!fila[i.id]" @click="alternar(i)"><i class="bi" :class="fila[i.id]?'bi-bookmark-check-fill':'bi-tools'"></i>{{fila[i.id]?'Na fila':'Corrigir'}}</button>
+        </div>
+      </article>
+    </div>
+  </template>
+  <div ref="fim" style="height:1px"></div>
+</main>
+
+<div class="modal fade" ref="modal" tabindex="-1" aria-label="Foto ampliada"><div class="modal-dialog modal-xl modal-dialog-centered"><div class="modal-content">
+  <div class="ver" v-if="atual">
+    <div class="grande">
+      <img v-if="temFoto(atual)" :key="atual.url" :src="atual.url" :alt="atual.desc" referrerpolicy="no-referrer" @error="quebradas[atual.url]=true">
+      <span v-else class="semfoto"><i class="bi bi-image"></i>{{atual.url?'Foto não abriu':'Sem foto'}}</span>
+      <button class="seta" style="left:12px" :disabled="pos<=0" @click="mover(-1)" aria-label="Anterior"><i class="bi bi-chevron-left"></i></button>
+      <button class="seta" style="right:12px" :disabled="pos>=visiveis.length-1" @click="mover(1)" aria-label="Próximo"><i class="bi bi-chevron-right"></i></button>
+    </div>
+    <div class="ficha">
+      <div class="d-flex justify-content-between align-items-center"><span class="suave small">{{pos+1}} de {{visiveis.length}}</span><button class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button></div>
+      <h2>{{atual.desc}}</h2>
+      <div class="preco"><s class="antes" v-if="precoAntigo(atual)">{{precoAntigo(atual)}}</s> {{brl(atual.preco)}}</div>
+      <div class="meta" v-if="atual.metro">Variação de {{brl(atual.metro)}} por metro</div>
+      <div class="aviso" v-if="mudou(atual)"><i class="bi bi-arrow-repeat"></i>{{mudou(atual)}}</div>
+      <dl><dt>SKU</dt><dd>{{atual.sku}}</dd><dt>Grupo</dt><dd>{{atual.grupo}}</dd><dt>Plataforma</dt><dd>{{atual.plat}}</dd><dt>Calculado em</dt><dd>{{atual.data}}</dd></dl>
+      <button v-if="aba==='fila'" class="acao feito mt-auto" @click="corrigido(atual)"><i class="bi bi-check-lg"></i>Corrigido</button>
+      <button v-else class="acao mt-auto" :class="{nafila:fila[atual.id]}" :aria-pressed="!!fila[atual.id]" @click="alternar(atual)"><i class="bi" :class="fila[atual.id]?'bi-bookmark-check-fill':'bi-tools'"></i>{{fila[atual.id]?'Na fila':'Corrigir'}}</button>
+    </div>
+  </div>
+</div></div></div>
+
+<div class="toast-container position-fixed bottom-0 start-50 translate-middle-x p-3" style="z-index:1100">
+  <div class="toast" ref="toast" role="status" data-bs-delay="6000"><div class="toast-body d-flex align-items-center justify-content-between gap-3"><span>{{recado}}</span><button v-if="desfeito" @click="desfazer">Desfazer</button></div></div>
+</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/vue@3.5.13/dist/vue.global.prod.js"></script>
+<script>
+const LOTE=60; // quantos cartões entram por vez ao rolar
+const ler=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+const gravar=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
+const semAcento=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+
+// Lê a primeira aba da planilha. A linha de cabeçalho é a que tem uma coluna começando com "SKU".
 function converter(buf){
   const wb=XLSX.read(buf), ws=wb.Sheets[wb.SheetNames[0]];
   const L=XLSX.utils.sheet_to_json(ws,{header:1,defval:''});
@@ -66,61 +226,102 @@ function converter(buf){
   const col=n=>{const i=L[h].findIndex(c=>String(c).startsWith(n));if(i<0)throw Error('Falta a coluna "'+n+'".');return i};
   const [s,d,g,p,v,u,t]=['SKU','Descrição','Grupo','Plataforma','Preço','URL','Data'].map(col);
   const m=L[h].findIndex(c=>/por metro/i.test(c));
-  const num=x=>typeof x=='number'?x:Number(String(x).includes(',')?String(x).replace(/[^\d,]/g,'').replace(',','.'):x);
+  const num=x=>typeof x=='number'?x:x===''?NaN:Number(String(x).includes(',')?String(x).replace(/[^\d,]/g,'').replace(',','.'):x);
   const data=x=>typeof x=='number'?new Date(Math.round((x-25569)*864e5)).toLocaleDateString('pt-BR',{timeZone:'UTC'}):x;
   return {titulo:h>0?String(L[0][0]):'',itens:L.slice(h+1).filter(l=>l[s]!=='').map(l=>({sku:String(l[s]),desc:String(l[d]),grupo:String(l[g]),plat:String(l[p]),preco:num(l[v]),metro:m<0||l[m]===''?0:num(l[m]),url:String(l[u]).trim(),data:data(l[t])}))};
 }
-function carregar(dados){
-  itens=dados.itens;$('titulo').textContent=dados.titulo;
-  for(const [id,campo,rot] of [['grupo','grupo','Todos os grupos'],['plat','plat','Todas as plataformas']])
-    $(id).innerHTML=`<option value="">${rot}</option>`+[...new Set(itens.map(i=>i[campo]))].sort().map(x=>`<option>${esc(x)}</option>`).join('');
-  desenhar();
-}
-const estado=i=>{const m=marcas[chave(i)];return !m?'p':m.a!==assin(i)?'m':m.v};
-function desenhar(){
-  const q=$('busca').value.toLowerCase(),g=$('grupo').value,p=$('plat').value,s=$('status').value;
-  const vis=itens.map((i,n)=>[i,n,estado(i)]).filter(([i,,e])=>(i.sku+' '+i.desc).toLowerCase().includes(q)&&(!g||i.grupo===g)&&(!p||i.plat===p)&&(!s||e===s||(s==='p'&&e==='m')));
-  const c=v=>itens.filter(i=>estado(i)===v).length;
-  $('resumo').textContent=itens.length?`${vis.length} de ${itens.length} itens na tela. ${c('ok')} conferidos, ${c('no')} com problema, ${c('p')+c('m')} pendentes.`:'';
-  $('grid').innerHTML=vis.map(([i,n,e])=>{
-    const link=/^https?:\/\//i.test(i.url);
-    return `<article class="${e}">
-<button class="foto" data-z="${n}" aria-label="Ampliar foto">${link?`<img loading="lazy" referrerpolicy="no-referrer" src="${esc(i.url)}" alt="${esc(i.desc)}" onerror="this.parentNode.textContent='Foto não carregou'">`:'Sem foto'}</button>
-<div class="info"><b>${esc(i.sku)}</b><div>${esc(i.desc)}</div><div class="preco">${isNaN(i.preco)?'Sem preço':brl(i.preco)}</div>
-${i.metro?`<div><b>Variação por metro: ${brl(i.metro)}</b></div>`:''}
-<div class="mut">${esc(i.grupo)}<br>${esc(i.plat)}, calculado em ${esc(i.data)}</div>
-${link?`<a href="${esc(i.url)}" target="_blank" rel="noopener">Abrir link da foto</a>`:''}
-${e==='m'?'<div class="mudou">Preço, valor por metro ou foto mudou: confira de novo</div>':''}</div>
-<div class="acoes" data-n="${n}"><button data-v="ok">Conferido</button><button data-v="no">Problema</button></div></article>`}).join('');
-}
-$('grid').onclick=ev=>{
-  const b=ev.target.closest('button');if(!b)return;
-  if(b.dataset.z){const img=b.querySelector('img');if(img){$('zoom').firstChild.src=img.src;$('zoom').showModal()}return}
-  const i=itens[b.parentNode.dataset.n],k=chave(i);
-  if(estado(i)===b.dataset.v) delete marcas[k]; else marcas[k]={v:b.dataset.v,a:assin(i)};
-  salvar('marcas',marcas);desenhar();
-};
-$('zoom').onclick=()=>$('zoom').close();
-['busca','grupo','plat','status'].forEach(id=>$(id).oninput=desenhar);
-$('arq').onchange=async ev=>{
-  const f=ev.target.files[0];if(!f)return;
-  try{const d=converter(await f.arrayBuffer());salvar('tabela',d);carregar(d)}
-  catch(e){alert('Não consegui ler a planilha. '+e.message)}
-  ev.target.value='';
-};
-$('exportar').onclick=()=>{
-  if(!itens.length)return alert('Importe uma planilha primeiro.');
-  const nomes={ok:'Conferido',no:'Problema',p:'Pendente',m:'Mudou, conferir'};
-  const wb=XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(itens.map(i=>({SKU:i.sku,'Descrição':i.desc,Plataforma:i.plat,'Preço':i.preco,'Variação por metro':i.metro||'','URL da foto':i.url,Status:nomes[estado(i)]}))),'Conferência');
-  XLSX.writeFile(wb,'conferencia.xlsx');
-};
-(async()=>{
-  marcas=ler('marcas')||{};
-  // Se existir tabela.xlsx no repositório, ela vale para todos; senão, usa a última importada.
-  try{const r=await fetch('tabela.xlsx',{cache:'no-store'});if(r.ok)return carregar(converter(await r.arrayBuffer()))}catch(e){}
-  const d=ler('tabela');if(d)carregar(d);
-})();
+
+Vue.createApp({
+  data:()=>({titulo:'',itens:[],fila:ler('conferencia-fila')||{},aba:'tabela',busca:'',grupo:'',plat:'',limite:LOTE,
+    atual:null,quebradas:{},carregando:true,erro:'',recado:'',desfeito:null}),
+  computed:{
+    grupos(){return this.opcoes('grupo')},
+    plats(){return this.opcoes('plat')},
+    // Quem entrou primeiro na fila aparece primeiro.
+    naFila(){return this.itens.filter(i=>this.fila[i.id]).sort((a,b)=>this.fila[a.id].em-this.fila[b.id].em)},
+    visiveis(){
+      const q=semAcento(this.busca.trim());
+      return (this.aba==='fila'?this.naFila:this.itens).filter(i=>(!q||i.texto.includes(q))&&(!this.grupo||i.grupo===this.grupo)&&(!this.plat||i.plat===this.plat));
+    },
+    pos(){return this.atual?this.visiveis.findIndex(i=>i.id===this.atual.id):-1}
+  },
+  watch:{
+    busca:'voltarAoInicio',grupo:'voltarAoInicio',plat:'voltarAoInicio',
+    fila:{deep:true,handler(v){if(!gravar('conferencia-fila',v))this.erro='Este navegador não deixou salvar a fila. Ela some ao fechar a página.'}}
+  },
+  methods:{
+    opcoes(c){return [...new Set(this.itens.map(i=>i[c]))].filter(Boolean).sort((a,b)=>a.localeCompare(b,'pt-BR'))},
+    brl:v=>v==null||isNaN(v)?'Sem preço':v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'}),
+    temFoto(i){return /^https?:\/\//i.test(i.url)&&!this.quebradas[i.url]},
+    voltarAoInicio(){this.limite=LOTE;scrollTo(0,0)},
+    irPara(a){this.aba=a;this.voltarAoInicio()},
+    limpar(){this.busca=this.grupo=this.plat=''},
+    carregar(d){
+      const vistos={};
+      this.itens=d.itens.map(i=>{
+        const k=i.sku+'|'+i.plat,n=vistos[k]=(vistos[k]||0)+1; // SKU repetido na mesma plataforma vira item próprio
+        return Object.freeze({...i,id:n>1?k+'|'+n:k,texto:semAcento(i.sku+' '+i.desc)});
+      });
+      this.titulo=d.titulo;this.quebradas={};this.erro='';this.limpar();this.voltarAoInicio();
+    },
+    alternar(i){
+      if(this.fila[i.id]) delete this.fila[i.id];
+      else this.fila[i.id]={em:Date.now(),preco:i.preco,metro:i.metro,url:i.url};
+    },
+    corrigido(i){
+      const p=this.pos,guardado=this.fila[i.id];
+      delete this.fila[i.id];
+      this.avisar('Item corrigido',()=>{this.fila[i.id]=guardado});
+      if(this.atual){ // na foto ampliada, segue para o próximo da fila
+        const prox=this.visiveis[Math.min(p,this.visiveis.length-1)];
+        if(prox) this.atual=prox; else this.modal.hide();
+      }
+    },
+    // Compara com o que estava na tabela quando o item entrou na fila.
+    mudou(i){
+      const f=this.fila[i.id];if(this.aba!=='fila'||!f)return '';
+      const o=[];
+      if(this.brl(f.preco)!==this.brl(i.preco))o.push('preço');
+      if(this.brl(f.metro)!==this.brl(i.metro))o.push('valor por metro');
+      if(f.url!==i.url)o.push('foto');
+      return o.length?'Mudou na tabela: '+o.join(', '):'';
+    },
+    precoAntigo(i){const f=this.fila[i.id];return this.aba==='fila'&&f&&this.brl(f.preco)!==this.brl(i.preco)?this.brl(f.preco):''},
+    abrir(i){this.atual=i;this.modal.show()},
+    mover(n){const p=this.visiveis[this.pos+n];if(p)this.atual=p},
+    avisar(t,desfazer=null){this.recado=t;this.desfeito=desfazer;this.toast.show()},
+    desfazer(){this.desfeito();this.toast.hide()},
+    async importar(ev){
+      const f=ev.target.files[0];ev.target.value='';if(!f)return;
+      try{
+        const d=converter(await f.arrayBuffer());this.carregar(d);
+        this.avisar(gravar('conferencia-tabela',d)?'Planilha importada':'Planilha importada só para esta visita');
+      }catch(e){this.erro='Não consegui ler a planilha. '+e.message}
+    },
+    baixarFila(){
+      const wb=XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(this.naFila.map(i=>({SKU:i.sku,'Descrição':i.desc,Grupo:i.grupo,Plataforma:i.plat,'Preço':isNaN(i.preco)?'':i.preco,'Variação por metro':i.metro||'','URL da foto':i.url}))),'Corrigir');
+      XLSX.writeFile(wb,'fila-para-corrigir.xlsx');
+    }
+  },
+  async mounted(){
+    this.modal=new bootstrap.Modal(this.$refs.modal);
+    this.toast=new bootstrap.Toast(this.$refs.toast);
+    this.$refs.modal.addEventListener('hidden.bs.modal',()=>{this.atual=null});
+    addEventListener('keydown',e=>{if(this.atual){if(e.key==='ArrowLeft')this.mover(-1);if(e.key==='ArrowRight')this.mover(1)}});
+    const cabeMais=()=>{if(this.limite<this.visiveis.length&&this.$refs.fim.getBoundingClientRect().top<innerHeight+800)this.limite+=LOTE};
+    addEventListener('scroll',cabeMais,{passive:true});addEventListener('resize',cabeMais);
+
+    // tabela.xlsx no repositório vale para todos; sem ela, usa a última importada neste navegador.
+    let r=null;
+    try{r=await fetch('tabela.xlsx',{cache:'no-store'})}catch(e){}
+    if(r&&r.ok){
+      try{this.carregar(converter(await r.arrayBuffer()))}
+      catch(e){this.erro='Não consegui ler o tabela.xlsx do repositório. '+e.message}
+    }else{const d=ler('conferencia-tabela');if(d)this.carregar(d)}
+    this.carregando=false;
+  }
+}).mount('#app');
 </script>
 </body>
 </html>

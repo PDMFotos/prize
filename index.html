@@ -65,14 +65,12 @@ button:focus-visible{outline:2px solid var(--cor);outline-offset:2px}
 .antes{font-size:.95rem;font-weight:500;color:var(--suave)}
 .meta{font-size:.85rem;color:var(--suave);margin-top:4px}
 .aviso{display:inline-flex;gap:6px;align-items:center;font-size:.82rem;font-weight:600;color:var(--feito);margin-top:8px}
-.metragens{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
-.metragens button,.metragens span{min-width:42px;height:32px;padding:0 7px;border-radius:9px;border:1px solid var(--linha);background:transparent;color:var(--texto);font-size:.85rem;font-variant-numeric:tabular-nums;display:grid;place-items:center}
-.metragens button:hover{border-color:var(--cor)}
-.metragens .nafila{background:var(--fila-clara);border-color:var(--fila-linha);color:var(--fila)}
-.metragens [aria-pressed=true]{background:var(--cor);border-color:var(--cor);color:var(--sobre-cor);font-weight:650}
-.metragens [aria-pressed=true].nafila{box-shadow:0 0 0 2px var(--papel),0 0 0 4px var(--fila-linha)}
-.item select{display:none}
-.ficha .metragens button{min-width:50px;height:38px;font-size:.95rem}
+.metragem{margin-top:10px;cursor:pointer;font-weight:600;font-variant-numeric:tabular-nums}
+.metragem.nafila{border-color:var(--fila-linha)}
+.metragem option{font-weight:400}
+.unica{margin-top:10px;min-height:42px;display:flex;align-items:center;font-weight:600}
+.ordem{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.ordem .form-select{width:auto;background-color:var(--papel);border-color:var(--linha);cursor:pointer}
 .pe{padding:12px 16px 16px}
 .acao{width:100%;min-height:42px;border-radius:11px;border:1px solid var(--linha);background:transparent;color:var(--texto);font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 16px}
 .acao:hover{background:var(--cor-clara);border-color:var(--cor)}
@@ -109,7 +107,6 @@ button:focus-visible{outline:2px solid var(--cor);outline-offset:2px}
   .grade{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   .foto{padding:8px}.corpo{padding:10px 12px 0}.pe{padding:10px 12px 12px}
   .desc{font-size:.92rem}.preco{font-size:1.15rem}.acao{padding:0 8px}
-  .item .metragens.opcoes{display:none}.item select{display:block;margin-top:8px}
   .ver{grid-template-columns:1fr}.grande{height:42vh}
   .toast-container{bottom:auto!important;top:0} /* não cobre o botão da foto ampliada */
 }
@@ -167,7 +164,12 @@ button:focus-visible{outline:2px solid var(--cor);outline-offset:2px}
   </div>
 
   <template v-else>
-    <p class="suave small mb-3" aria-live="polite">{{cartoes.length}} {{aba==='fila'?(cartoes.length===1?'item':'itens'):(cartoes.length===1?'produto':'produtos')}}</p>
+    <div class="ordem">
+      <p class="suave small m-0" aria-live="polite">{{cartoes.length}} {{aba==='fila'?(cartoes.length===1?'item':'itens'):(cartoes.length===1?'produto':'produtos')}}</p>
+      <select class="form-select" v-model="ordem" aria-label="Ordenar por">
+        <option value="">Ordem padrão</option><option value="data">Última atualização</option><option value="az">Ordem alfabética</option><option value="preco">Menor valor</option>
+      </select>
+    </div>
     <div class="grade">
       <article v-for="{id,i,opcoes} in cartoes.slice(0,limite)" :key="id" class="item" :class="{marcado:aba==='tabela'&&opcoes.some(o=>fila[o.id])}">
         <button class="foto" @click="abrir(id)" :aria-label="'Ampliar '+i.desc">
@@ -179,11 +181,9 @@ button:focus-visible{outline:2px solid var(--cor);outline-offset:2px}
           <div class="preco"><s class="antes" v-if="precoAntigo(i)">{{precoAntigo(i)}}</s> {{brl(i.preco)}}</div>
           <div class="meta" v-if="i.metro">Variação de {{brl(i.metro)}} por metro</div>
           <div class="meta">{{i.sku}} · {{i.plat}}</div>
-          <template v-if="opcoes.length>1">
-            <div class="metragens opcoes" role="group" aria-label="Metragem"><button v-for="o in opcoes" :key="o.id" :aria-pressed="o.id===i.id" :class="{nafila:fila[o.id]}" @click="escolher(id,o.id)">{{metros(o)}}</button></div>
-            <select class="form-select" aria-label="Metragem" :value="i.id" @change="escolher(id,$event.target.value)"><option v-for="o in opcoes" :key="o.id" :value="o.id">{{metros(o)}}{{fila[o.id]?' · na fila':''}}</option></select>
-          </template>
-          <div class="metragens" v-else-if="i.compr"><span>{{metros(i)}}</span></div>
+          <div class="meta" v-if="ordem==='data'">{{i.data?'Atualizado em '+i.data:'Sem data de atualização'}}</div>
+          <select class="form-select metragem" v-if="opcoes.length>1" aria-label="Metragem" :class="{nafila:fila[i.id]}" :value="i.id" @change="escolher(id,$event.target.value)"><option v-for="o in opcoes" :key="o.id" :value="o.id">{{metros(o)}}{{fila[o.id]?' (na fila)':''}}</option></select>
+          <div class="unica" v-else-if="i.compr">{{metros(i)}}</div>
           <div class="aviso" v-if="mudou(i)"><i class="bi bi-arrow-repeat"></i>{{mudou(i)}}</div>
         </div>
         <div class="pe">
@@ -209,7 +209,7 @@ button:focus-visible{outline:2px solid var(--cor);outline-offset:2px}
       <h2>{{atual.desc}}</h2>
       <div class="preco"><s class="antes" v-if="precoAntigo(atual)">{{precoAntigo(atual)}}</s> {{brl(atual.preco)}}</div>
       <div class="meta" v-if="atual.metro">Variação de {{brl(atual.metro)}} por metro</div>
-      <div class="metragens" v-if="cartao.opcoes.length>1" role="group" aria-label="Metragem"><button v-for="o in cartao.opcoes" :key="o.id" :aria-pressed="o.id===atual.id" :class="{nafila:fila[o.id]}" @click="escolher(cartao.id,o.id)">{{metros(o)}}</button></div>
+      <select class="form-select metragem" v-if="cartao.opcoes.length>1" aria-label="Metragem" :class="{nafila:fila[atual.id]}" :value="atual.id" @change="escolher(cartao.id,$event.target.value)"><option v-for="o in cartao.opcoes" :key="o.id" :value="o.id">{{metros(o)}}{{fila[o.id]?' (na fila)':''}}</option></select>
       <div class="aviso" v-if="mudou(atual)"><i class="bi bi-arrow-repeat"></i>{{mudou(atual)}}</div>
       <dl><dt>SKU</dt><dd>{{atual.sku}}</dd><template v-if="atual.compr"><dt>Comprimento</dt><dd>{{metros(atual)}}</dd></template><dt>Grupo</dt><dd>{{atual.grupo}}</dd><dt>Plataforma</dt><dd>{{atual.plat}}</dd><template v-if="atual.situacao"><dt>Situação</dt><dd>{{atual.situacao}}</dd></template><template v-if="atual.data"><dt>Data do cálculo</dt><dd>{{atual.data}}</dd></template></dl>
       <button v-if="aba==='fila'" class="acao feito mt-auto" @click="corrigido(atual)"><i class="bi bi-check-lg"></i>Corrigido</button>
@@ -238,6 +238,14 @@ const METRAGEM=/\d+(?:,\d+)?(?=mts)/i;
 const metragemDoSku=s=>{const m=String(s).match(METRAGEM);return m?Number(m[0].replace(',','.')):0};
 const familia=i=>i.sku.replace(METRAGEM,'#')+'|'+i.plat;
 
+// Critérios de ordenação. Sem data ou sem preço vai para o fim.
+const ORDENS={
+  data:(a,b)=>b.dia-a.dia,
+  az:(a,b)=>a.desc.localeCompare(b.desc,'pt-BR',{numeric:true})||a.sku.localeCompare(b.sku,'pt-BR',{numeric:true}),
+  preco:(a,b)=>(isNaN(a.preco)||a.preco==null?Infinity:a.preco)-(isNaN(b.preco)||b.preco==null?Infinity:b.preco)||0
+};
+const diaDe=d=>{const m=String(d).match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);return m?+m[3]*1e4+ +m[2]*100+ +m[1]:0};
+
 // Lê a primeira aba da planilha. A linha de cabeçalho é a que tem uma coluna começando com "SKU".
 function converter(buf){
   const wb=XLSX.read(buf), ws=wb.Sheets[wb.SheetNames[0]];
@@ -254,7 +262,7 @@ function converter(buf){
 }
 
 Vue.createApp({
-  data:()=>({titulo:'',itens:[],fila:ler('conferencia-fila')||{},aba:'tabela',busca:'',grupo:'',plat:'',limite:LOTE,
+  data:()=>({titulo:'',itens:[],fila:ler('conferencia-fila')||{},aba:'tabela',ordem:'',busca:'',grupo:'',plat:'',limite:LOTE,
     escolha:{},aberto:null,quebradas:{},carregando:true,erro:'',recado:'',desfeito:null}),
   computed:{
     grupos(){return this.opcoes('grupo')},
@@ -271,18 +279,21 @@ Vue.createApp({
     cartoes(){
       const q=semAcento(this.busca.trim());
       const passa=i=>(!q||i.texto.includes(q))&&(!this.grupo||i.grupo===this.grupo)&&(!this.plat||i.plat===this.plat);
-      if(this.aba==='fila')return this.naFila.filter(passa).map(i=>({id:i.id,i,opcoes:[i]}));
-      return this.produtos.flatMap(({id,itens})=>{
-        const achado=itens.find(passa);
-        return achado?[{id,i:itens.find(i=>i.id===this.escolha[id])||achado,opcoes:itens}]:[];
-      });
+      const cmp=ORDENS[this.ordem],ordenar=l=>cmp?l.sort((a,b)=>cmp(a.ref,b.ref)):l;
+      if(this.aba==='fila')return ordenar(this.naFila.filter(passa).map(i=>({id:i.id,i,ref:i,opcoes:[i]})));
+      // ref é a metragem que decide a posição (a mais recente ou a mais barata) e a que abre no cartão.
+      return ordenar(this.produtos.flatMap(({id,itens})=>{
+        const l=itens.filter(passa);if(!l.length)return [];
+        const ref=cmp&&this.ordem!=='az'?l.reduce((a,b)=>cmp(b,a)<0?b:a):l[0];
+        return [{id,i:itens.find(i=>i.id===this.escolha[id])||ref,ref,opcoes:itens}];
+      }));
     },
     pos(){return this.cartoes.findIndex(c=>c.id===this.aberto)},
     cartao(){return this.cartoes[this.pos]},
     atual(){return this.cartao?.i}
   },
   watch:{
-    busca(){this.escolha={};this.voltarAoInicio()},grupo:'voltarAoInicio',plat:'voltarAoInicio',
+    busca(){this.escolha={};this.voltarAoInicio()},ordem(){this.escolha={};this.voltarAoInicio()},grupo:'voltarAoInicio',plat:'voltarAoInicio',
     // Ao trocar de produto o botão em foco pode sumir; devolve o foco para Esc e setas continuarem valendo.
     aberto(v){if(v)this.$nextTick(()=>{const m=this.$refs.modal;if(m.classList.contains('show')&&!m.contains(document.activeElement))m.focus()})},
     fila:{deep:true,handler(v){if(!gravar('conferencia-fila',v))this.erro='Este navegador não deixou salvar a fila. Ela some ao fechar a página.'}}
@@ -300,7 +311,7 @@ Vue.createApp({
       const vistos={};
       this.itens=d.itens.map(i=>{
         const k=i.sku+'|'+i.plat,n=vistos[k]=(vistos[k]||0)+1; // SKU repetido na mesma plataforma vira item próprio
-        return Object.freeze({...i,id:n>1?k+'|'+n:k,texto:semAcento(i.sku+' '+i.desc)});
+        return Object.freeze({...i,id:n>1?k+'|'+n:k,dia:diaDe(i.data),texto:semAcento(i.sku+' '+i.desc)});
       });
       this.titulo=d.titulo;this.quebradas={};this.escolha={};this.erro='';this.limpar();this.voltarAoInicio();
     },
@@ -348,7 +359,7 @@ Vue.createApp({
     this.modal=new bootstrap.Modal(this.$refs.modal);
     this.toast=new bootstrap.Toast(this.$refs.toast);
     this.$refs.modal.addEventListener('hidden.bs.modal',()=>{this.aberto=null});
-    addEventListener('keydown',e=>{if(this.aberto){if(e.key==='ArrowLeft')this.mover(-1);if(e.key==='ArrowRight')this.mover(1)}});
+    addEventListener('keydown',e=>{if(this.aberto&&e.target.tagName!=='SELECT'){if(e.key==='ArrowLeft')this.mover(-1);if(e.key==='ArrowRight')this.mover(1)}});
     const cabeMais=()=>{if(this.limite<this.cartoes.length&&this.$refs.fim.getBoundingClientRect().top<innerHeight+800)this.limite+=LOTE};
     addEventListener('scroll',cabeMais,{passive:true});addEventListener('resize',cabeMais);
 
